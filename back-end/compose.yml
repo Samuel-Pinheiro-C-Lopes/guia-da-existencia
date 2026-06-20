@@ -1,0 +1,25 @@
+services:
+  postgres-db:
+    image: pgvector/pgvector:pg16
+    container_name: guia-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      # Persists the actual database data
+      - guia-pg-data:/var/lib/postgresql/data
+      # Drops the SQL script here so it runs automatically on first boot
+      - ./init-scripts:/docker-entrypoint-initdb.d:Z
+    networks:
+      - guia-network
+
+volumes:
+  guia-pg-data:
+
+networks:
+  guia-network:
+    driver: bridge
