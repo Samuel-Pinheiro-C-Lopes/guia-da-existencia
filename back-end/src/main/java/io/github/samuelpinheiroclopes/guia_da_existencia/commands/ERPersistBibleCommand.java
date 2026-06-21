@@ -5,22 +5,22 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import io.github.samuelpinheiroclopes.guia_da_existencia.core.Bible;
 import io.github.samuelpinheiroclopes.guia_da_existencia.core.Book;
 import io.github.samuelpinheiroclopes.guia_da_existencia.core.Chapter;
 import io.github.samuelpinheiroclopes.guia_da_existencia.core.Testament;
-import io.github.samuelpinheiroclopes.guia_da_existencia.entities.BIBLE;
-import io.github.samuelpinheiroclopes.guia_da_existencia.entities.BOOK;
-import io.github.samuelpinheiroclopes.guia_da_existencia.entities.CHAPTER;
-import io.github.samuelpinheiroclopes.guia_da_existencia.entities.TESTAMENT;
-import io.github.samuelpinheiroclopes.guia_da_existencia.entities.VERSICLE;
+import io.github.samuelpinheiroclopes.guia_da_existencia.entities.BibleEntity;
+import io.github.samuelpinheiroclopes.guia_da_existencia.entities.BookEntity;
+import io.github.samuelpinheiroclopes.guia_da_existencia.entities.ChapterEntity;
+import io.github.samuelpinheiroclopes.guia_da_existencia.entities.TestamentEntity;
+import io.github.samuelpinheiroclopes.guia_da_existencia.entities.VersicleEntity;
 import io.github.samuelpinheiroclopes.guia_da_existencia.repositories.BibleRepository;
 import io.github.samuelpinheiroclopes.guia_da_existencia.repositories.BookRepository;
 import io.github.samuelpinheiroclopes.guia_da_existencia.repositories.ChapterRepository;
 import io.github.samuelpinheiroclopes.guia_da_existencia.repositories.TestamentRepository;
 import io.github.samuelpinheiroclopes.guia_da_existencia.repositories.VersicleRepository;
-import jakarta.transaction.Transactional;
 
 @Service
 public class ERPersistBibleCommand {
@@ -47,23 +47,38 @@ public class ERPersistBibleCommand {
 	
 	@Transactional
 	public void persist(final Bible bible) {
-		final BIBLE toSaveBible = new BIBLE(bible);
-		this.bibleRepository.save(toSaveBible);
+		final BibleEntity toSaveBible = new BibleEntity(bible);
+		final BibleEntity savedBible = this.bibleRepository.save(toSaveBible);
 		
 		for (final Testament testament : bible.testaments()) {
-			final TESTAMENT toSaveTestament = new TESTAMENT(testament);
-			this.testamentRepository.save(toSaveTestament);
+			final TestamentEntity toSaveTestament = new TestamentEntity(testament);
+			toSaveTestament.setBible(savedBible);
+			final TestamentEntity savedTestament = this.testamentRepository.save(toSaveTestament);
 			
 			for (final Book book : testament.books()) {
-				final BOOK toSaveBook = new BOOK(book);
-				this.bookRepository.save(toSaveBook);
+				final BookEntity toSaveBook = new BookEntity(book);
+				toSaveBook.setTestament(savedTestament);
+				toSaveBook.setBible(savedBible);
+				final BookEntity savedBook = this.bookRepository.save(toSaveBook);
 				
 				for (final Chapter chapter : book.chapters()) {
-					final CHAPTER toSaveChapter = new CHAPTER(chapter);
-					this.chapterRepository.save(toSaveChapter);
+					final ChapterEntity toSaveChapter = new ChapterEntity(chapter);
+					toSaveChapter.setBook(savedBook);
+					toSaveChapter.setTestament(savedTestament);
+					toSaveChapter.setBible(savedBible);
+					final ChapterEntity savedChapter = this.chapterRepository.save(toSaveChapter);
 					
-					final List<VERSICLE> toSaveVersicles = chapter.versicles().stream()
-							.map(versicle -> new VERSICLE(versicle))
+					final List<VersicleEntity> toSaveVersicles = chapter.versicles().stream()
+							.map(versicle-> {
+								final VersicleEntity toSaveVersicle = new VersicleEntity(versicle);
+								
+								toSaveVersicle.setChapter(savedChapter);
+								toSaveVersicle.setBook(savedBook);
+								toSaveVersicle.setTestament(savedTestament);
+								toSaveVersicle.setBible(savedBible);
+								
+								return toSaveVersicle;
+							})
 							.collect(Collectors.toList());
 					
 					this.versicleRepository.saveAll(toSaveVersicles);

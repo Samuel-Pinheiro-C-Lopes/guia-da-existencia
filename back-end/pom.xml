@@ -30,10 +30,30 @@
 		<java.version>21</java.version>
 		<spring-ai.version>2.0.0-M7</spring-ai.version>
 	</properties>
+<repositories>
+    <repository>
+        <id>spring-milestones</id>
+        <name>Spring Milestones</name>
+        <url>https://repo.spring.io/milestone</url>
+    </repository>
+    <repository>
+        <id>spring-snapshots</id>
+        <name>Spring Snapshots</name>
+        <url>https://repo.spring.io/snapshot</url>
+        <snapshots>
+            <enabled>true</enabled>
+        </snapshots>
+    </repository>
+</repositories>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<dependency>
+		    <groupId>org.springdoc</groupId>
+		    <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+		    <version>3.0.2</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -53,14 +73,13 @@
 			<artifactId>spring-ai-advisors-vector-store</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>org.springframework.ai</groupId>
-			<artifactId>spring-ai-starter-model-google-genai</artifactId>
+		    <groupId>org.springframework.ai</groupId>
+		    <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>org.springframework.ai</groupId>
-			<artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
+		    <groupId>org.springframework.ai</groupId>
+		    <artifactId>spring-ai-starter-model-ollama</artifactId>
 		</dependency>
-
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
@@ -132,37 +151,6 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
-			<plugin>
-	            <groupId>org.jvnet.jaxb</groupId>
-	            <artifactId>jaxb-maven-plugin</artifactId>
-	            <version>4.0.8</version> <!-- Versão compatível com Jakarta EE e JDK 21+ -->
-	            <executions>
-	                <execution>
-	                    <goals>
-	                        <goal>generate</goal>
-	                    </goals>
-	                    <configuration>
-	                        <!-- Arquivo XSD do OSIS -->
-	                        <schemas>
-	                            <schema>
-	                                <url>http://www.bibletechnologies.net/osisCore.2.1.1.xsd</url>
-	                                <!-- Ou caminho local: <file>src/main/resources/osisCore.2.1.1.xsd</file> -->
-	                            </schema>
-	                        </schemas>
-	                        <generatePackage>com.exemplo.osis</generatePackage>
-	                        <generateDirectory>src/main/java</generateDirectory>
-	                    </configuration>
-	                </execution>
-	            </executions>
-	            <dependencies>
-	                <!-- Dependência necessária para o plugin funcionar no JDK 11+ -->
-	                <dependency>
-	                    <groupId>org.glassfish.jaxb</groupId>
-	                    <artifactId>jaxb-runtime</artifactId>
-	                    <version>4.0.5</version>
-	                </dependency>
-	            </dependencies>
-	        </plugin>
 		</plugins>   
 	</build>
 

@@ -1,6 +1,6 @@
 services:
   postgres-db:
-    image: pgvector/pgvector:pg16
+    image: docker.io/pgvector/pgvector:pg16
     container_name: guia-postgres
     restart: unless-stopped
     environment:
@@ -12,8 +12,6 @@ services:
     volumes:
       # Persists the actual database data
       - guia-pg-data:/var/lib/postgresql/data
-      # Drops the SQL script here so it runs automatically on first boot
-      - ./init-scripts:/docker-entrypoint-initdb.d:Z
     networks:
       - guia-network
 
